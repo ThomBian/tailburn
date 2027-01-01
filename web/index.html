@@ -37,6 +37,10 @@
   .friend { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; width: 100%; max-width: 460px; justify-self: center; margin-top: 16px; padding: 14px 16px; border: 1.5px solid #5CF2A6; border-radius: 14px; background: rgba(11,15,58,.85); }
   .friend div { flex: 1; } .friend small { display: block; font-size: 12px; font-weight: 700; letter-spacing: 1px; color: var(--soft); } .friend b { font: 700 26px Display, system-ui, sans-serif; letter-spacing: 5px; } .friend .btn { width: auto; min-height: 44px; padding: 6px 18px; font-size: 14px; }
   .friend p { margin: 4px 0 0; font-size: 13px; line-height: 1.35; color: var(--soft); }
+  .dare { grid-column: 1 / -1; width: 100%; max-width: 460px; justify-self: center; margin-top: 10px; padding: 18px 16px 20px; border: 1.5px solid var(--gold); border-radius: 16px; background: rgba(11,15,58,.92); text-align: center; }
+  .dare p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--soft); overflow-wrap: anywhere; } .dare h2 { margin: 2px 0 0; font-size: 27px; line-height: 32px; } .dare .time { font: italic 700 50px/56px Display, system-ui, sans-serif; color: #fff; margin-top: 4px; } .dare .time small { font-size: 20px; color: #A9B4EA; } .dare .ask { font-size: 13px; color: var(--cyan); }
+  .dare .btn { overflow-wrap: anywhere; } .dare .gold { margin-top: 14px; } .dare .line { margin-top: 20px; min-height: 50px; font-size: 15px; } .dare .hint { margin-top: 16px; font-size: 13px; }
+  .dared .hero .phone { width: 150px; margin-left: 6px; } .dared h1 { font-size: 46px; } .dared .tag span, .dared #go { display: none; }
   .mode { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 20px; margin: 34px -24px 0; padding: 30px 24px 4px; border-top: 1.5px solid color-mix(in srgb, var(--c) 35%, transparent); }
   .mode .phone { width: clamp(120px, 34vw, 230px); transform: rotate(4deg); }
   .eyebrow { margin: 0; font-size: 12px; letter-spacing: 2.5px; color: var(--c); }
@@ -67,7 +71,8 @@
     h1 { font-size: clamp(44px, min(13vw, 15vh), 96px); }
     .hero .scan { display: flex; grid-column: 2; max-width: 460px; margin-top: 14px; padding: 12px; } .hero .qr { width: 112px; height: 112px; }
     #go { grid-column: 2; justify-self: start; margin-top: 12px; min-height: 50px; }
-    .friend { grid-column: 2; justify-self: start; margin-top: 12px; }
+    .friend, .dare { grid-column: 2; justify-self: start; margin-top: 12px; }
+    .dared .hero .phone { width: auto; margin-left: 0; }
     .mode { margin: 60px 0 0; padding: 50px 0 0; gap: 60px; } .mode:nth-of-type(even) { grid-template-columns: auto 1fr; } .mode:nth-of-type(even) .phone { order: -1; transform: rotate(-4deg); }
     .mode p:last-child { font-size: 17px; } .tag { font-size: 13px; } .tag span { font-size: 20px; max-width: 420px; } .cards { grid-template-columns: 1fr 1fr; align-items: start; margin-top: 70px; }
   }
@@ -80,6 +85,9 @@
     <h1>Tail<br>burn</h1>
     <p class="tag">Rocket landing races<span>Burn, turn around, burn again. Touch the pad softer and faster than everyone else.</span></p>
     <div class="scan" id="top"><div class="qr" id="topqr"></div><p><b>Play on your phone.</b> Scan with its camera: it opens the install steps for iPhone or Android.</p></div>
+    <div class="dare" id="dare" hidden><p id="dwho">You are challenged on</p><h2 id="dplanet"></h2><p class="time" id="dtime" hidden></p><p class="ask" id="dask">Land it, and send your time back.</p>
+      <a class="btn gold" id="drace" href="#beta"><span id="drival">Race</span><small>OPENS THE APP</small></a><p class="hint" id="dhint" role="status" hidden></p>
+      <button class="btn line" id="dget">I don’t have the app yet</button></div>
     <button class="btn gold" id="go">Join the beta<small>IPHONE AND ANDROID · FREE</small></button>
     <div class="friend" id="friend" hidden><div><small>Your friend’s code</small><b id="fcode"></b><p id="fsay" role="status">The app asks for it after your first landing.</p></div><button class="btn blue" id="fcopy">Copy</button></div>
   </header>
@@ -170,6 +178,26 @@ if (/^#code$/i.test(location.hash || "")) { show(); el("pilot").scrollIntoView({
 // An invitation (?i=K7M2P): the friend's code, to copy, and the Play Store carries it to the app. An iPhone cannot, so there it is typed or pasted.
 { const m = /[?&]i=([A-HJ-NP-Z2-9]{5})(?:&|$)/i.exec(location.search || ""); if (m) { const c = m[1].toUpperCase(); el("fcode").textContent = c; el("friend").hidden = false; el("play").href += "&referrer=" + encodeURIComponent("i=" + c);
   el("fcopy").onclick = async () => { try { await navigator.clipboard.writeText(c); el("fsay").textContent = "Copied. Paste it after your first landing."; } catch (e) { el("fsay").textContent = "Write it down: " + c; } }; } }
+// A challenge (?c=L12.<pilot>): the planet, whose time it is, a button that opens the app there, and one to the install steps. The name and the time are asked from the game's server, as the app does.
+const PLANETS = "Harbour Light|Slipway|Gravel Court|Twin Locks|Ferry Lanes|Crook Haven|Two Lanterns|Needle Quay|Old Anchor|Tender Wharf|Millstone|Longway Round|Thornweave|Gale Shelf|Beacon Row|Copper Drums|Backstair|Black Well|Stray Station|Sandglass Yard|Heather Crown|Violet Rift|Amethyst Flats|Comet Gorge|Orchid Hollow|Iris Narrows|Plum Cascade|Wisteria Deep||Mauve Shoals|Lilac Verge|Cinder Reef|Ashen Steps|Kiln Valley|Smoulder Bay|Rust Cathedral|Lantern Pits|Glass Dunes|Coalheart|Sunforge|Last Ember||Foam Spires|Kelpie Sound|Pearl Trench|Drowned Bells|Mirror Lagoon|Salt Crescent||Undertow|Coral Stair||Blue Vault|High Water||Rust Works|||Starcradle|Tiger's Eye||Last Litre||Glide Path|Slipstream|Golden Touch|Dry Passage|Boot Camp||||Slingshot Well|Journey's Rest|||||||||||||||Thin Margin||||First Reserve|||||||||Tailwind Shelf|||||||Deadstick Bay||Quiet Engines".split("|");
+{ const m = /[?&]c=(L[0-9]{1,4})(?:\.([a-f0-9]{8,40}))?(?:&|$)/.exec(location.search || ""), planet = m && PLANETS[+m[1].slice(1)];
+  if (planet) {
+    const c = m[1] + (m[2] ? "." + m[2] : ""), droid = /Android/i.test(navigator.userAgent || ""), phone = droid || el("android").hidden;
+    document.body.classList.add("dared"); el("dare").hidden = false; el("friend").hidden = true; el("dplanet").textContent = planet;
+    el("dget").onclick = () => el("beta").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!/referrer=/.test(el("play").href)) el("play").href += "&referrer=" + encodeURIComponent("c=" + c);   // the Play Store carries the challenge to the new app; an iPhone cannot
+    const say = (t) => { el("dhint").textContent = t; el("dhint").hidden = false; };
+    if (!phone) { el("drace").hidden = true; say("Open this link on your phone to race. Tailburn is a game for iPhone and Android."); }
+    else el("drace").onclick = (e) => {
+      e.preventDefault(); const to = "c/" + c + "?n=" + Date.now();   // the number tells two taps on the same link apart
+      // Android: the app, or its page in the Play Store, which says Open or Install. iPhone: the app, or nothing at all, so a line says what to do.
+      location.href = droid ? "intent://" + to + "#Intent;scheme=com.thombian.tailburn;package=com.thombian.tailburn;S.browser_fallback_url=" + encodeURIComponent(el("play").href) + ";end" : "com.thombian.tailburn://" + to;
+      if (!droid) setTimeout(() => { if (!document.hidden) say("Did nothing open? Install the app first, then come back and tap the link again."); }, 2000);
+    };
+    if (m[2]) fetch("https://zldayyunwuebutzkjhsq.supabase.co/functions/v1/drift/api/ghost?level=" + m[1] + "&id=" + m[2]).then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!d || !(d.time > 0)) return; const name = String(d.name || "Pilot").slice(0, 24), s = document.createElement("small"); s.textContent = " s";
+      el("dwho").textContent = name + " challenges you on"; el("drival").textContent = "Race " + name; el("dtime").textContent = (+d.time).toFixed(3); el("dtime").append(s); el("dtime").hidden = false; el("dask").textContent = "Can you beat it?"; }).catch(() => {});
+  } }
 // "Join the beta" at the top goes to the steps.
 el("go").onclick = () => el("beta").scrollIntoView({ behavior: "smooth", block: "start" });
 if (location.hash) history.replaceState(null, "", location.href.split("#")[0]);
