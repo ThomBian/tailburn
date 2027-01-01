@@ -178,22 +178,28 @@ if (/^#code$/i.test(location.hash || "")) { show(); el("pilot").scrollIntoView({
 // An invitation (?i=K7M2P): the friend's code, to copy, and the Play Store carries it to the app. An iPhone cannot, so there it is typed or pasted.
 { const m = /[?&]i=([A-HJ-NP-Z2-9]{5})(?:&|$)/i.exec(location.search || ""); if (m) { const c = m[1].toUpperCase(); el("fcode").textContent = c; el("friend").hidden = false; el("play").href += "&referrer=" + encodeURIComponent("i=" + c);
   el("fcopy").onclick = async () => { try { await navigator.clipboard.writeText(c); el("fsay").textContent = "Copied. Paste it after your first landing."; } catch (e) { el("fsay").textContent = "Write it down: " + c; } }; } }
+// An invitation to race: ?c=RK7M2P is a pilot waiting on a grid now, ?c=N is race night. The button opens the game there.
+// What the button of a challenge or an invitation does. Android: the app, or its page in the Play Store, which says Open or Install. iPhone: the app, or nothing at all, so a line says what to do.
+function opens(c, computer) {
+  const droid = /Android/i.test(navigator.userAgent || ""), phone = droid || el("android").hidden, say = (t) => { el("dhint").textContent = t; el("dhint").hidden = false; };
+  document.body.classList.add("dared"); el("dare").hidden = false; el("friend").hidden = true; el("dget").onclick = () => el("beta").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!/referrer=/.test(el("play").href)) el("play").href += "&referrer=" + encodeURIComponent("c=" + c);   // the Play Store carries it to the new app; an iPhone cannot
+  if (!phone) { el("drace").hidden = true; return say(computer); }
+  el("drace").onclick = (e) => {
+    e.preventDefault(); const to = "c/" + c + "?n=" + Date.now();   // the number tells two taps on the same link apart
+    location.href = droid ? "intent://" + to + "#Intent;scheme=com.thombian.tailburn;package=com.thombian.tailburn;S.browser_fallback_url=" + encodeURIComponent(el("play").href) + ";end" : "com.thombian.tailburn://" + to;
+    if (!droid) setTimeout(() => { if (!document.hidden) say("Did nothing open? Install the app first, then come back and tap the link again."); }, 2000);
+  };
+}
+{ const m = /[?&]c=(R[A-HJ-NP-Z2-9]{5}|N)(?:&|$)/.exec(location.search || "");
+  if (m) { const now = m[1] !== "N"; opens(m[1], "Open this link on your phone to race. Tailburn is a game for iPhone and Android.");
+    el("dwho").textContent = now ? "A pilot is waiting for you" : "You are invited to"; el("dplanet").textContent = now ? "Race me now" : "Race night"; el("dask").textContent = now ? "Four races, live. Can you win?" : "Every night. Four races, live."; el("drival").textContent = now ? "Go to the grid" : "Open race night";
+    if (!now) { const d = new Date(), h = (z) => +new Intl.DateTimeFormat("en-GB", { timeZone: z, hour: "2-digit", hourCycle: "h23" }).format(d), at = new Date(d); at.setMinutes(0); at.setHours(at.getHours() + 21 - h("Europe/Paris")); el("dask").textContent = "Every night at " + String(at.getHours()).padStart(2, "0") + ":" + String(at.getMinutes()).padStart(2, "0") + ". Four races, live."; } } }
 // A challenge (?c=L12.<pilot>): the planet, whose time it is, a button that opens the app there, and one to the install steps. The name and the time are asked from the game's server, as the app does.
 const PLANETS = "Harbour Light|Slipway|Gravel Court|Twin Locks|Ferry Lanes|Crook Haven|Two Lanterns|Needle Quay|Old Anchor|Tender Wharf|Millstone|Longway Round|Thornweave|Gale Shelf|Beacon Row|Copper Drums|Backstair|Black Well|Stray Station|Sandglass Yard|Heather Crown|Violet Rift|Amethyst Flats|Comet Gorge|Orchid Hollow|Iris Narrows|Plum Cascade|Wisteria Deep||Mauve Shoals|Lilac Verge|Cinder Reef|Ashen Steps|Kiln Valley|Smoulder Bay|Rust Cathedral|Lantern Pits|Glass Dunes|Coalheart|Sunforge|Last Ember||Foam Spires|Kelpie Sound|Pearl Trench|Drowned Bells|Mirror Lagoon|Salt Crescent||Undertow|Coral Stair||Blue Vault|High Water||Rust Works|||Starcradle|Tiger's Eye||Last Litre||Glide Path|Slipstream|Golden Touch|Dry Passage|Boot Camp||||Slingshot Well|Journey's Rest|||||||||||||||Thin Margin||||First Reserve|||||||||Tailwind Shelf|||||||Deadstick Bay||Quiet Engines".split("|");
 { const m = /[?&]c=(L[0-9]{1,4})(?:\.([a-f0-9]{8,40}))?(?:&|$)/.exec(location.search || ""), planet = m && PLANETS[+m[1].slice(1)];
   if (planet) {
-    const c = m[1] + (m[2] ? "." + m[2] : ""), droid = /Android/i.test(navigator.userAgent || ""), phone = droid || el("android").hidden;
-    document.body.classList.add("dared"); el("dare").hidden = false; el("friend").hidden = true; el("dplanet").textContent = planet;
-    el("dget").onclick = () => el("beta").scrollIntoView({ behavior: "smooth", block: "start" });
-    if (!/referrer=/.test(el("play").href)) el("play").href += "&referrer=" + encodeURIComponent("c=" + c);   // the Play Store carries the challenge to the new app; an iPhone cannot
-    const say = (t) => { el("dhint").textContent = t; el("dhint").hidden = false; };
-    if (!phone) { el("drace").hidden = true; say("Open this link on your phone to race. Tailburn is a game for iPhone and Android."); }
-    else el("drace").onclick = (e) => {
-      e.preventDefault(); const to = "c/" + c + "?n=" + Date.now();   // the number tells two taps on the same link apart
-      // Android: the app, or its page in the Play Store, which says Open or Install. iPhone: the app, or nothing at all, so a line says what to do.
-      location.href = droid ? "intent://" + to + "#Intent;scheme=com.thombian.tailburn;package=com.thombian.tailburn;S.browser_fallback_url=" + encodeURIComponent(el("play").href) + ";end" : "com.thombian.tailburn://" + to;
-      if (!droid) setTimeout(() => { if (!document.hidden) say("Did nothing open? Install the app first, then come back and tap the link again."); }, 2000);
-    };
+    opens(m[1] + (m[2] ? "." + m[2] : ""), "Open this link on your phone to race. Tailburn is a game for iPhone and Android."); el("dplanet").textContent = planet;
     if (m[2]) fetch("https://zldayyunwuebutzkjhsq.supabase.co/functions/v1/drift/api/ghost?level=" + m[1] + "&id=" + m[2]).then((r) => (r.ok ? r.json() : null)).then((d) => {
       if (!d || !(d.time > 0)) return; const name = String(d.name || "Pilot").slice(0, 24), s = document.createElement("small"); s.textContent = " s";
       el("dwho").textContent = name + " challenges you on"; el("drival").textContent = "Race " + name; el("dtime").textContent = (+d.time).toFixed(3); el("dtime").append(s); el("dtime").hidden = false; el("dask").textContent = "Can you beat it?"; }).catch(() => {});
