@@ -10,12 +10,13 @@ The game itself (app, server, designs, backlog) lives in the private repository 
 - `web/index.html`: the landing page, one file with its styles and script. Pictures (`shot-*.webp`), icons and fonts sit beside it.
 - `privacy.html`: the privacy policy. Its address is given to the App Store and the Play Store.
 - `support.html`: support. Its address is given to the stores too.
+- `terms.html`: the terms of service. Its address is given to Google for sign-in. They say that nothing is bought with real money: change them in the same work as any purchase.
 - `.nojekyll`: the files are served as they are.
 
 ## Rules
 
 - **This repository is public.** No game code, no server code, nothing about players, testers or the owner, no secrets, nothing from the owner's handbook.
-- **Addresses must not change.** `/tailburn/`, `/tailburn/web/`, `/tailburn/privacy.html` and `/tailburn/support.html` are printed in store forms, QR codes and inside the app. Do not rename or move these files, and do not rename the repository.
+- **Addresses must not change.** `/tailburn/`, `/tailburn/web/`, `/tailburn/privacy.html`, `/tailburn/support.html` and `/tailburn/terms.html` are printed in store forms, QR codes and inside the app. Do not rename or move these files, and do not rename the repository.
 - The privacy policy must stay true to what the app and server do. When they change what is collected or kept, this page changes in the same piece of work.
 - Look and feel follow the app: same fonts, colours and names ("starlight", "Bazaar"). Design changes to the landing page are drawn on the design canvas first, as the private repository's notes describe; small fixes asked for directly skip it.
 - All changes go to `main`. No pull request unless asked. No model names in commits or code.
