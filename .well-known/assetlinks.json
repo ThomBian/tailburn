@@ -1,0 +1,17 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.thombian.tailburn",
+      "sha256_cert_fingerprints": [
+        "71:E8:4A:0D:75:FD:77:D5:D9:A3:99:F7:3B:CB:35:51:A5:12:3D:B7:D6:82:EF:AE:83:09:0A:C9:6D:51:04:96",
+        "8F:25:F3:9A:C0:5F:71:65:23:2C:D0:16:68:45:67:9F:6E:8C:3C:13:17:78:6B:9D:7A:ED:2C:A8:38:1C:14:47",
+        "4F:FE:29:08:C1:62:E9:7C:DD:16:E5:5C:87:4C:6C:16:CD:2D:95:C5:11:B2:49:25:01:87:CC:E9:5C:70:17:A6"
+      ]
+    }
+  }
+]
