@@ -1,0 +1,31 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "UH7C36H649.com.thombian.tailburn"
+        ],
+        "components": [
+          {
+            "/": "/go/*",
+            "comment": "every link the game sends"
+          },
+          {
+            "/": "/",
+            "?": {
+              "c": "?*"
+            },
+            "comment": "older links, sent on from the old address"
+          },
+          {
+            "/": "/web/",
+            "?": {
+              "c": "?*"
+            },
+            "comment": "the same, copied from a browser"
+          }
+        ]
+      }
+    ]
+  }
+}
